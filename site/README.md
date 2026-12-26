@@ -32,3 +32,5 @@ Workers Builds Git 연결 방식:
 
 로컬에서 직접 배포할 때도 같은 명령을 `site/` 안에서 실행한다.
 demo/가 폴더 안에 포함돼 있으므로 별도 동반 배포는 필요 없다.
+
+Workers Builds Git connection enabled 2026-12-26; pushes to `main` deploy automatically.
