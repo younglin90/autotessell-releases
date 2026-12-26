@@ -1,0 +1,1 @@
+{"status":"ok","runtime":"native-cli","app_version":"0.1.1","cli":{"available":true,"version":"0.1.0","path":"demo"},"execution":{"openmpAvailable":true,"mpiAvailable":true,"mpiEngineAvailable":true,"availableCpuSlots":8,"logicalCpuCount":64,"runTimeoutSeconds":1800,"defaults":{"omp_threads":1,"mpi_ranks":1}}}
