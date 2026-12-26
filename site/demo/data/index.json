@@ -1,0 +1,291 @@
+{
+ "common": {
+  "/health": "common_health.json",
+  "/api/system/availability": "common_api_system_availability.json"
+ },
+ "samples": {
+  "naca0012.stl": {
+   "upload": {
+    "job_id": "6533b06dfe65486197617e7678e6924b",
+    "filename": "naca0012.stl"
+   },
+   "job": "6533b06dfe65486197617e7678e6924b",
+   "runs": {
+    "tet-bl0": {
+     "start": {
+      "run_id": "4917322665c2468fb24c6f7943e97659",
+      "route_id": "autotessell.native.tet.bl0"
+     },
+     "final": "naca0012/tet-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "naca0012/tet-bl0/surface.json",
+     "caps": "naca0012/tet-bl0/caps.json",
+     "slices": {
+      "0:0.5": "naca0012/tet-bl0/slice-0-0.5.json",
+      "0:0.25": "naca0012/tet-bl0/slice-0-0.25.json",
+      "0:0.75": "naca0012/tet-bl0/slice-0-0.75.json",
+      "1:0.5": "naca0012/tet-bl0/slice-1-0.5.json",
+      "1:0.25": "naca0012/tet-bl0/slice-1-0.25.json",
+      "1:0.75": "naca0012/tet-bl0/slice-1-0.75.json",
+      "2:0.5": "naca0012/tet-bl0/slice-2-0.5.json",
+      "2:0.25": "naca0012/tet-bl0/slice-2-0.25.json",
+      "2:0.75": "naca0012/tet-bl0/slice-2-0.75.json"
+     }
+    },
+    "poly-bl0": {
+     "start": {
+      "run_id": "611686a55e7843c9834e5bee7a5ba68d",
+      "route_id": "autotessell.native.poly.bl0"
+     },
+     "final": "naca0012/poly-bl0/status.json",
+     "seconds": 4.1,
+     "surface": "naca0012/poly-bl0/surface.json",
+     "caps": "naca0012/poly-bl0/caps.json",
+     "slices": {
+      "0:0.5": "naca0012/poly-bl0/slice-0-0.5.json",
+      "0:0.25": "naca0012/poly-bl0/slice-0-0.25.json",
+      "0:0.75": "naca0012/poly-bl0/slice-0-0.75.json",
+      "1:0.5": "naca0012/poly-bl0/slice-1-0.5.json",
+      "1:0.25": "naca0012/poly-bl0/slice-1-0.25.json",
+      "1:0.75": "naca0012/poly-bl0/slice-1-0.75.json",
+      "2:0.5": "naca0012/poly-bl0/slice-2-0.5.json",
+      "2:0.25": "naca0012/poly-bl0/slice-2-0.25.json",
+      "2:0.75": "naca0012/poly-bl0/slice-2-0.75.json"
+     }
+    },
+    "hex-dominant-bl0": {
+     "start": {
+      "run_id": "3e6fede31fa247479cd3ed0b741ee7f0",
+      "route_id": "autotessell.native.hex-dominant.bl0"
+     },
+     "final": "naca0012/hex-dominant-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "naca0012/hex-dominant-bl0/surface.json",
+     "caps": "naca0012/hex-dominant-bl0/caps.json",
+     "slices": {
+      "0:0.5": "naca0012/hex-dominant-bl0/slice-0-0.5.json",
+      "0:0.25": "naca0012/hex-dominant-bl0/slice-0-0.25.json",
+      "0:0.75": "naca0012/hex-dominant-bl0/slice-0-0.75.json",
+      "1:0.5": "naca0012/hex-dominant-bl0/slice-1-0.5.json",
+      "1:0.25": "naca0012/hex-dominant-bl0/slice-1-0.25.json",
+      "1:0.75": "naca0012/hex-dominant-bl0/slice-1-0.75.json",
+      "2:0.5": "naca0012/hex-dominant-bl0/slice-2-0.5.json",
+      "2:0.25": "naca0012/hex-dominant-bl0/slice-2-0.25.json",
+      "2:0.75": "naca0012/hex-dominant-bl0/slice-2-0.75.json"
+     }
+    },
+    "hex-dominant-bl3": {
+     "start": {
+      "run_id": "e0164d2fe6cf4c72aee351e7d2a4bd07",
+      "route_id": "autotessell.native.hex-dominant.bl-plus"
+     },
+     "final": "naca0012/hex-dominant-bl3/status.json",
+     "seconds": 5.1,
+     "surface": "naca0012/hex-dominant-bl3/surface.json",
+     "caps": "naca0012/hex-dominant-bl3/caps.json",
+     "slices": {
+      "0:0.5": "naca0012/hex-dominant-bl3/slice-0-0.5.json",
+      "0:0.25": "naca0012/hex-dominant-bl3/slice-0-0.25.json",
+      "0:0.75": "naca0012/hex-dominant-bl3/slice-0-0.75.json",
+      "1:0.5": "naca0012/hex-dominant-bl3/slice-1-0.5.json",
+      "1:0.25": "naca0012/hex-dominant-bl3/slice-1-0.25.json",
+      "1:0.75": "naca0012/hex-dominant-bl3/slice-1-0.75.json",
+      "2:0.5": "naca0012/hex-dominant-bl3/slice-2-0.5.json",
+      "2:0.25": "naca0012/hex-dominant-bl3/slice-2-0.25.json",
+      "2:0.75": "naca0012/hex-dominant-bl3/slice-2-0.75.json"
+     }
+    },
+    "tet-bl3": {
+     "start": {
+      "run_id": "42812ec90f2a4af3b81e3b27226af0b3",
+      "route_id": "autotessell.native.tet.bl-plus"
+     },
+     "final": "naca0012/tet-bl3/status.json",
+     "seconds": 2.1,
+     "surface": "naca0012/tet-bl3/surface.json",
+     "caps": "naca0012/tet-bl3/caps.json",
+     "slices": {
+      "0:0.5": "naca0012/tet-bl3/slice-0-0.5.json",
+      "0:0.25": "naca0012/tet-bl3/slice-0-0.25.json",
+      "0:0.75": "naca0012/tet-bl3/slice-0-0.75.json",
+      "1:0.5": "naca0012/tet-bl3/slice-1-0.5.json",
+      "1:0.25": "naca0012/tet-bl3/slice-1-0.25.json",
+      "1:0.75": "naca0012/tet-bl3/slice-1-0.75.json",
+      "2:0.5": "naca0012/tet-bl3/slice-2-0.5.json",
+      "2:0.25": "naca0012/tet-bl3/slice-2-0.25.json",
+      "2:0.75": "naca0012/tet-bl3/slice-2-0.75.json"
+     }
+    },
+    "tri-bl0": {
+     "start": {
+      "run_id": "6c5a4005450d4d3ba344bfaacb3206fa",
+      "route_id": "autotessell.native.tri.bl0"
+     },
+     "final": "naca0012/tri-bl0/status.json",
+     "seconds": 4.1,
+     "surface": "naca0012/tri-bl0/surface.json",
+     "caps": "naca0012/tri-bl0/caps.json",
+     "slices": {}
+    },
+    "tri-quad-bl0": {
+     "start": {
+      "run_id": "2c60f658f61746acbb695072907700cb",
+      "route_id": "autotessell.native.tri-quad.bl0"
+     },
+     "final": "naca0012/tri-quad-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "naca0012/tri-quad-bl0/surface.json",
+     "caps": "naca0012/tri-quad-bl0/caps.json",
+     "slices": {}
+    },
+    "strict-quad-bl0": {
+     "start": {
+      "run_id": "4c40e8fec4b5439fa28ddab693e95876",
+      "route_id": "autotessell.native.strict-quad.bl0"
+     },
+     "final": "naca0012/strict-quad-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "naca0012/strict-quad-bl0/surface.json",
+     "caps": "naca0012/strict-quad-bl0/caps.json",
+     "slices": {}
+    }
+   },
+   "source": "naca0012/source.stl",
+   "ledger": "naca0012/source-ledger.json",
+   "surfaceLedger": "naca0012/surface-ledger-30.json",
+   "runList": "naca0012/runs.json"
+  },
+  "sphere.stl": {
+   "upload": {
+    "job_id": "53886561c9524eb2b1b2243c6834252a",
+    "filename": "sphere.stl"
+   },
+   "job": "53886561c9524eb2b1b2243c6834252a",
+   "runs": {
+    "tet-bl0": {
+     "start": {
+      "run_id": "89216ef44841418c952b2dba126b1561",
+      "route_id": "autotessell.native.tet.bl0"
+     },
+     "final": "sphere/tet-bl0/status.json",
+     "seconds": 1.6,
+     "surface": "sphere/tet-bl0/surface.json",
+     "caps": "sphere/tet-bl0/caps.json",
+     "slices": {
+      "0:0.5": "sphere/tet-bl0/slice-0-0.5.json",
+      "0:0.25": "sphere/tet-bl0/slice-0-0.25.json",
+      "0:0.75": "sphere/tet-bl0/slice-0-0.75.json",
+      "1:0.5": "sphere/tet-bl0/slice-1-0.5.json",
+      "1:0.25": "sphere/tet-bl0/slice-1-0.25.json",
+      "1:0.75": "sphere/tet-bl0/slice-1-0.75.json",
+      "2:0.5": "sphere/tet-bl0/slice-2-0.5.json",
+      "2:0.25": "sphere/tet-bl0/slice-2-0.25.json",
+      "2:0.75": "sphere/tet-bl0/slice-2-0.75.json"
+     }
+    },
+    "poly-bl0": {
+     "start": {
+      "run_id": "d4a55c01cfd24ba38088ba9fb730447d",
+      "route_id": "autotessell.native.poly.bl0"
+     },
+     "final": "sphere/poly-bl0/status.json",
+     "seconds": 24.6,
+     "surface": "sphere/poly-bl0/surface.json",
+     "caps": "sphere/poly-bl0/caps.json",
+     "slices": {
+      "0:0.5": "sphere/poly-bl0/slice-0-0.5.json",
+      "1:0.5": "sphere/poly-bl0/slice-1-0.5.json",
+      "2:0.5": "sphere/poly-bl0/slice-2-0.5.json"
+     }
+    },
+    "hex-dominant-bl0": {
+     "start": {
+      "run_id": "1073f3c1571b408c9ed95347acfd984a",
+      "route_id": "autotessell.native.hex-dominant.bl0"
+     },
+     "final": "sphere/hex-dominant-bl0/status.json",
+     "seconds": 2.1,
+     "surface": "sphere/hex-dominant-bl0/surface.json",
+     "caps": "sphere/hex-dominant-bl0/caps.json",
+     "slices": {
+      "0:0.5": "sphere/hex-dominant-bl0/slice-0-0.5.json",
+      "0:0.25": "sphere/hex-dominant-bl0/slice-0-0.25.json",
+      "0:0.75": "sphere/hex-dominant-bl0/slice-0-0.75.json",
+      "1:0.5": "sphere/hex-dominant-bl0/slice-1-0.5.json",
+      "1:0.25": "sphere/hex-dominant-bl0/slice-1-0.25.json",
+      "1:0.75": "sphere/hex-dominant-bl0/slice-1-0.75.json",
+      "2:0.5": "sphere/hex-dominant-bl0/slice-2-0.5.json",
+      "2:0.25": "sphere/hex-dominant-bl0/slice-2-0.25.json",
+      "2:0.75": "sphere/hex-dominant-bl0/slice-2-0.75.json"
+     }
+    },
+    "hex-dominant-bl3": {
+     "start": {
+      "run_id": "1aeda48c5b45443dbf7f0dc668110eee",
+      "route_id": "autotessell.native.hex-dominant.bl-plus"
+     },
+     "final": "sphere/hex-dominant-bl3/status.json",
+     "seconds": 4.1
+    },
+    "tet-bl3": {
+     "start": {
+      "run_id": "5aa3ec38feff4120a7ecc16a2fc02d3d",
+      "route_id": "autotessell.native.tet.bl-plus"
+     },
+     "final": "sphere/tet-bl3/status.json",
+     "seconds": 2.0,
+     "surface": "sphere/tet-bl3/surface.json",
+     "caps": "sphere/tet-bl3/caps.json",
+     "slices": {
+      "0:0.5": "sphere/tet-bl3/slice-0-0.5.json",
+      "0:0.25": "sphere/tet-bl3/slice-0-0.25.json",
+      "0:0.75": "sphere/tet-bl3/slice-0-0.75.json",
+      "1:0.5": "sphere/tet-bl3/slice-1-0.5.json",
+      "1:0.25": "sphere/tet-bl3/slice-1-0.25.json",
+      "1:0.75": "sphere/tet-bl3/slice-1-0.75.json",
+      "2:0.5": "sphere/tet-bl3/slice-2-0.5.json",
+      "2:0.25": "sphere/tet-bl3/slice-2-0.25.json",
+      "2:0.75": "sphere/tet-bl3/slice-2-0.75.json"
+     }
+    },
+    "tri-bl0": {
+     "start": {
+      "run_id": "996df0537d344de6a25441583d4b91f1",
+      "route_id": "autotessell.native.tri.bl0"
+     },
+     "final": "sphere/tri-bl0/status.json",
+     "seconds": 2.6,
+     "surface": "sphere/tri-bl0/surface.json",
+     "caps": "sphere/tri-bl0/caps.json",
+     "slices": {}
+    },
+    "tri-quad-bl0": {
+     "start": {
+      "run_id": "1861b785b64e45ee95b57c54306f4387",
+      "route_id": "autotessell.native.tri-quad.bl0"
+     },
+     "final": "sphere/tri-quad-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "sphere/tri-quad-bl0/surface.json",
+     "caps": "sphere/tri-quad-bl0/caps.json",
+     "slices": {}
+    },
+    "strict-quad-bl0": {
+     "start": {
+      "run_id": "8cd7bb753e2c416f8a1211af003fdb16",
+      "route_id": "autotessell.native.strict-quad.bl0"
+     },
+     "final": "sphere/strict-quad-bl0/status.json",
+     "seconds": 1.5,
+     "surface": "sphere/strict-quad-bl0/surface.json",
+     "caps": "sphere/strict-quad-bl0/caps.json",
+     "slices": {}
+    }
+   },
+   "source": "sphere/source.stl",
+   "ledger": "sphere/source-ledger.json",
+   "surfaceLedger": "sphere/surface-ledger-30.json",
+   "runList": "sphere/runs.json"
+  }
+ }
+}

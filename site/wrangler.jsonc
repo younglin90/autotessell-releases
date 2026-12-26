@@ -1,0 +1,11 @@
+{
+  // AutoTessell 랜딩 + 웹 데모 (autotessell.younglinyoo.org)
+  // Cloudflare Worker "autotessell-site" 정적 자산 배포용.
+  // 커스텀 도메인은 대시보드에 이미 연결돼 있어 routes는 넣지 않는다.
+  "name": "autotessell-site",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "none"
+  }
+}

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AutoTessell · 웹 데모</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="native-icon.svg" />
+    <link rel="stylesheet" href="styles.css?v=30" />
+    <link rel="stylesheet" href="native.css?v=18" />
+
+    <style>
+      #demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 7px 14px;
+        background: #17324f; color: #fff; font: 12.5px/1.4 "Martian Mono", "Malgun Gothic", monospace; }
+      #demo-bar b { color: #ffb48a; font-weight: 600; letter-spacing: .04em; }
+      #demo-bar .demo-samples { display: flex; gap: 6px; }
+      #demo-bar button { font: inherit; padding: 4px 10px; border-radius: 3px; border: 1px solid #e04c0a;
+        background: #e04c0a; color: #fff; cursor: pointer; }
+      #demo-bar button:hover { background: #c64208; }
+      #demo-bar a { color: #cfe0f2; margin-left: auto; }
+      #demo-bar .note { color: #b9cbe0; }
+    </style>
+  </head>
+  <body>
+    <div id="demo-bar">
+      <b>웹 데모</b><span class="note">예제를 열고 계열을 골라 생성해 보세요 · 결과는 엔진이 미리 계산한 실제 격자</span>
+      <span class="demo-samples"></span>
+      <a href="../" target="_top">← 소개 페이지</a>
+    </div>
+    <!-- ============ CUSTOM TITLEBAR (same as index.html) ============ -->
+    <header id="titlebar" class="titlebar">
+      <div class="tb-brand no-drag">
+        <span class="tb-logo" aria-hidden="true">
+          <img src="native-icon.svg" width="23" height="23" alt="" />
+        </span>
+        <span class="tb-title">Auto<b>Tessell</b></span>
+        <span id="app-version" class="tb-ver">v0.1.1</span>
+      </div>
+      <div class="tb-drag"></div>
+      <div class="tb-tools no-drag">
+        <div id="app-language" class="app-language" role="group" aria-label="앱 언어" hidden>
+          <button type="button" data-language="system" aria-pressed="false" title="시스템 언어">자동</button>
+          <button type="button" data-language="ko" aria-pressed="false" title="한국어">한국어</button>
+          <button type="button" data-language="en" aria-pressed="false" title="English">EN</button>
+        </div>
+        <button id="contact-dev" class="tb-btn" title="개발자에게 문의" aria-label="개발자에게 문의">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </button>
+        <button id="toggle-left" class="tb-btn" title="왼쪽 패널 접기" aria-label="왼쪽 패널 접기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+        <button id="toggle-right" class="tb-btn" title="오른쪽 패널 접기" aria-label="오른쪽 패널 접기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        </button>
+      </div>
+      <div class="tb-window no-drag">
+        <button id="win-min" class="win-btn" aria-label="최소화" title="최소화">
+          <svg width="11" height="11" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button id="win-max" class="win-btn" aria-label="최대화" title="최대화">
+          <svg width="11" height="11" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button id="win-close" class="win-btn win-close" aria-label="닫기" title="닫기">
+          <svg width="11" height="11" viewBox="0 0 12 12"><line x1="3" y1="3" x2="9" y2="9" stroke="currentColor" stroke-width="1.2"/><line x1="9" y1="3" x2="3" y2="9" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- ============ LEFT: controls ============ -->
+      <aside class="sidebar glass" id="sidebar">
+        <section class="card">
+          <h3>입력 파일</h3>
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="표면 메시 파일 선택">
+            <input id="file" type="file" accept=".stl,.obj,.ply,model/stl" hidden />
+            <div class="dz-inner">
+              <div class="dz-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              </div>
+              <div class="dz-text">STL · OBJ · PLY 파일을 드래그하거나 <u>Windows에서 열기</u></div>
+            </div>
+          </div>
+          <button id="system-file-open" class="btn btn-block" type="button">다른 위치에서 선택…</button>
+          <div id="source-status" class="file-meta hidden" aria-live="polite"></div>
+          <div id="source-warning" class="source-warning" hidden>
+            <strong>STL 형상 경고</strong>
+            <p id="source-warning-detail" role="status"></p>
+            <button id="repair-stl" class="btn btn-block" type="button" hidden>STL 자동 복구</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>메셔 <i id="family-note" class="ttip" title="" hidden>ⓘ</i></h3>
+          <div class="seg-label">체적</div>
+          <div id="family-volume" class="seg">
+            <button data-v="tet" class="active">Tet</button>
+            <button data-v="poly">Poly</button>
+            <button data-v="hex-dominant">Hex-dom</button>
+          </div>
+          <div class="seg-label">표면</div>
+          <div id="family-surface" class="seg">
+            <button data-v="tri">Tri</button>
+            <button data-v="tri-quad">Tri+Quad</button>
+            <button data-v="strict-quad" title="모든 표면 요소가 사각형">Quad</button>
+          </div>
+          <div id="surface-mode-row" hidden>
+            <div id="surface-mode" class="seg seg-sm"><button data-v="planar" class="active">평면 2D 영역</button><button data-v="shell">3D 표면</button> <i id="planar-source-note" class="ttip" title="">ⓘ</i></div>
+          </div>
+          <details id="execution-panel" class="settings-disclosure">
+            <summary>실행 설정</summary>
+            <label class="row">
+              <span>스레드 수</span>
+              <input id="omp-threads" type="number" min="1" step="1" value="1" disabled />
+            </label>
+            <label class="row">
+              <span>프로세스 수</span>
+              <input id="mpi-ranks" type="number" min="1" step="1" value="1" disabled />
+            </label>
+            <p id="execution-note" class="hint" aria-live="polite">실행 환경 확인 중 · 기본값 1 × 1</p>
+            <p id="execution-error" class="hint warn-text" aria-live="polite" hidden></p>
+          </details>
+        </section>
+
+        <section class="card">
+          <h3>주요 파라미터</h3>
+          <label class="row">
+            <span>목표 셀 크기 <i class="ttip" title="셀 한 변의 목표 길이. 비우면 native 기본값. 아래 버튼은 원본 바운딩 박스 대각선의 1/10·1/20·1/40.">ⓘ</i></span>
+            <input id="edge" type="number" min="0.000001" step="any" placeholder="native 기본" />
+          </label>
+          <div class="presets"><span class="hint">대각선</span>
+            <button type="button" class="btn btn-mini" data-div="10" disabled>/10</button>
+            <button type="button" class="btn btn-mini" data-div="20" disabled>/20</button>
+            <button type="button" class="btn btn-mini" data-div="40" disabled>/40</button>
+          </div>
+          <p id="envelope-note" class="hint warn-text" hidden></p>
+          <div class="settings-label">경계층 <i id="surface-layer-note" class="ttip" title="" hidden>ⓘ</i></div>
+          <label class="row">
+            <span>경계층 수</span>
+            <input id="layers" type="number" min="0" max="1024" step="1" value="0" />
+          </label>
+          <label class="row">
+            <span>첫 층 높이 <i class="ttip" title="벽에 붙은 첫 층의 두께. 크기 버튼을 누르면 목표의 0.1배로 채웁니다.">ⓘ</i></span>
+            <input id="first" type="number" min="0.000001" step="any" placeholder="선택 입력" />
+            <span id="first-auto" class="hint" hidden>자동 결정</span>
+          </label>
+          <div class="row">
+            <span><label for="growth">층 확장비 <i class="ttip" title="층이 벽에서 멀어질수록 두꺼워지는 배율. 비우면 native 기본값.">ⓘ</i></label></span>
+            <div id="growth-control" class="decimal-control">
+              <input id="growth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="예: 1.2" title="소수 직접 입력 또는 0.1 단위 증감 (최소 1)" />
+              <div class="decimal-buttons">
+                <button id="growth-up" type="button" aria-label="층 확장비 0.1 증가" title="0.1 증가">▴</button>
+                <button id="growth-down" type="button" aria-label="층 확장비 0.1 감소" title="0.1 감소">▾</button>
+              </div>
+            </div>
+            <span id="growth-auto" class="hint" hidden>자동 결정</span>
+          </div>
+          <label class="row hidden" id="termination-row" hidden>
+            <span>얇은 곳에서 층 종료 허용 <i id="termination-note" class="ttip" title="Tri·Tri+Quad BL+의 선택 옵션입니다. 켜면 일부 벽에서 층 수가 줄어들 수 있으며, 품질 검사에서 거부될 수 있습니다.">ⓘ</i></span>
+            <input id="allow-termination" type="checkbox" />
+          </label>
+          <label class="row hidden" id="hex-style-row" hidden>
+            <span>Hex 경계층 방식 <i class="ttip" title="snappy: 표면에 맞춘 hex 격자의 표면 셀을 층으로 나눕니다. hexcore: 프리즘 층 안쪽에 반듯한 hex 코어를 두고 사면체로 잇습니다. 자동: snappy를 먼저 시도하고, 안 되면 hexcore. snappy로 일부 벽만 고르면 선택한 벽에만 층을 쌓고, 경계에서는 선택 안 한 벽을 따라 층이 끝납니다.">ⓘ</i></span>
+            <select id="hex-style">
+              <option value="auto">자동</option>
+              <option value="snappy">snappy</option>
+              <option value="hexcore">hexcore</option>
+            </select>
+          </label>
+          <details id="wall-groups" class="settings-disclosure">
+          <summary>벽면 면 그룹</summary>
+          <div id="planar-wall-panel" hidden>
+            <label class="row"><span>엣지 감지 각도 ⓘ</span><input id="feature-angle" type="number" min="1" max="180" step="1" value="30" title="인접 면의 꺾임과 엣지의 방향 전환을 나눌 각도입니다. 외곽 엣지는 항상 포함합니다." /></label>
+            <p id="edge-status" class="hint">평면 2D 원본을 올리세요.</p>
+            <div class="edge-actions"><button id="edge-all" type="button" class="btn btn-mini">엣지 전체</button><button id="edge-none" type="button" class="btn btn-mini">선택 해제</button></div>
+            <div id="wall-edges" class="group-list" aria-label="벽 엣지 목록"></div>
+          </div>
+          <div id="face-group-panel">
+          <p id="group-status" class="hint">원본을 검사하면 면 그룹이 나타납니다.</p>
+          <div id="groups" class="group-list" aria-label="face group 목록"></div>
+          <p id="selection-summary" class="hint">선택된 group 없음</p>
+          <details class="hint" hidden><summary>그룹 분할 기준과 선택 authority</summary>
+            <p id="group-method">그룹 기준은 원본 native inspect 이후 표시됩니다.</p>
+            <pre id="selection-contract" class="mini-pre">선택 없음</pre>
+          </details>
+          </div>
+          </details>
+        </section>
+
+
+
+
+
+        <div class="actions">
+          <button id="run-btn" class="btn btn-primary" disabled>메쉬 생성 <kbd>F5</kbd></button>
+          <button id="stop-btn" class="btn btn-ghost" disabled>중지 <kbd>Esc</kbd></button>
+        </div>
+      </aside>
+
+      <div class="splitter" id="split-left" role="separator" aria-orientation="vertical" tabindex="0" aria-label="왼쪽 패널 크기"></div>
+
+      <!-- ============ CENTER: viewport ============ -->
+      <section class="viewport">
+        <div class="vp-toolbar">
+          <div class="seg seg-sm" id="view-mode" data-value="source">
+            <button data-v="source" class="active">원본 · 면 그룹</button>
+            <button data-v="result" disabled>결과 메쉬</button>
+          </div>
+          <label class="check inline"><input id="wireframe" type="checkbox" checked /> 셀 선</label>
+          <label id="prism-layer-ctl" class="check inline hidden" title="코어를 숨기고 저장 격자의 prism 경계층 존만 표시합니다."><input id="prism-layer-only" type="checkbox" /> 경계층만</label>
+          <label class="check inline" title="셀을 자르지 않고 기준면 아래 셀만 통째로 보여 줍니다(경계층 확인용)"><input id="slice-on" type="checkbox" disabled /> 단면</label>
+          <div id="slice-ctl" class="slice-inline hidden">
+            <div class="seg seg-sm" id="slice-axis" data-value="0">
+              <button data-v="0" class="active">X</button><button data-v="1">Y</button><button data-v="2">Z</button>
+            </div>
+            <input id="slice-pos" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="단면 위치" />
+          </div>
+          <button id="reset-view" class="btn btn-mini">뷰 리셋</button>
+          <span id="viewer-status" class="hint vp-note"></span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="gl" aria-label="3D viewer"></canvas>
+          <div id="kpi" class="kpi glass hidden"></div>
+          <div id="result-legend" class="legend-chips hidden"></div>
+          <div id="vp-empty" class="vp-empty">
+            <div class="vp-empty-art" aria-hidden="true">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.7">
+                <path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/><path d="M3 8l9 5 9-5"/>
+              </svg>
+            </div>
+            <div class="vp-empty-text">STL · OBJ · PLY 파일을 끌어다 놓거나</div>
+            <button id="vp-empty-open" class="btn btn-mini">파일 열기</button>
+          </div>
+        </div>
+        <div class="run-dock" id="run-dock">
+          <ol id="pipeline" class="pipeline" aria-label="진행 단계">
+            <li class="pl-node idle" data-stage="analyze"><span class="pl-dot"></span><span class="pl-name">원본 검사</span></li>
+            <li class="pl-node idle" data-stage="preprocess"><span class="pl-dot"></span><span class="pl-name">면 그룹</span></li>
+            <li class="pl-node idle" data-stage="strategize"><span class="pl-dot"></span><span class="pl-name">설정</span></li>
+            <li class="pl-node idle" data-stage="generate"><span class="pl-dot"></span><span class="pl-name">메쉬 생성</span></li>
+            <li class="pl-node idle" data-stage="evaluate"><span class="pl-dot"></span><span class="pl-name">품질 확인</span></li>
+          </ol>
+          <div class="progress-row">
+            <div class="native-progress-meter">
+              <div class="progress-track" role="progressbar" aria-label="단계 기준 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="progress-bar" class="progress-bar"></div>
+              </div>
+              <output id="progress-percent" aria-hidden="true">0%</output>
+            </div>
+            <div id="run-status" class="progress-label" aria-live="polite">대기 중</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="splitter" id="split-right" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 패널 크기"></div>
+
+      <!-- ============ RIGHT: quality + log + download ============ -->
+      <aside class="rightbar glass" id="rightbar">
+        <section class="card">
+          <h3>품질</h3>
+          <div id="cards" class="quality-grid"><p class="hint">메쉬를 생성하면 품질 지표가 나타납니다.</p></div>
+          <div id="hint" class="hint-box hidden"></div>
+          <div id="report-offer" class="hint-box hidden" hidden>
+            <p id="report-offer-text">이 오류 정보를 개발자에게 보낼까요? 앱 버전, 실행 설정, 오류와 로그가 들어가고 사용자 폴더 경로는 ~로 가립니다.</p>
+            <label class="check"><input id="report-source" type="checkbox"> <span>STL 원본도 함께 보내기</span></label>
+            <div class="report-actions">
+              <button id="report-send" type="button" class="btn">보내기</button>
+              <button id="report-skip" type="button" class="btn">안 함</button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <h3>실행 기록</h3>
+          <div id="history" class="history-list"><p class="hint">아직 실행한 메쉬가 없습니다.</p></div>
+        </section>
+        <section class="card grow">
+          <div class="log-head"><h3>로그</h3></div>
+          <div id="log" class="log"></div>
+        </section>
+        <section class="card">
+          <h3>결과 저장 <i id="download-note" class="ttip" title="생성이 끝나면 저장 형식을 선택할 수 있습니다.">ⓘ</i></h3>
+          <label id="save-format-row" class="row" hidden>
+            <span>저장 형식</span>
+            <select id="save-format" disabled>
+              <optgroup label="원본·해석용 격자">
+                <option value="polymesh">OpenFOAM (ZIP)</option>
+                <option value="fluent-msh">Fluent .msh</option>
+                <option value="su2">SU2 .su2</option>
+                <option value="gmsh22">Gmsh 2.2 .msh</option>
+                <option value="gmsh41">Gmsh 4.1 .msh</option>
+                <option value="abaqus">Abaqus .inp</option>
+                <option value="nastran">Nastran .bdf</option>
+                <option value="medit">Medit .mesh</option>
+              </optgroup>
+              <optgroup label="체적 격자·시각화">
+                <option value="vtu">VTK XML .vtu</option>
+                <option value="vtk">VTK legacy .vtk</option>
+                <option value="tecplot">Tecplot .dat</option>
+                <option value="xdmf-zip">XDMF + HDF5 ZIP</option>
+              </optgroup>
+              <optgroup label="외부 표면만">
+                <option value="vtp">VTK PolyData .vtp</option>
+                <option value="stl">STL .stl (삼각형)</option>
+                <option value="obj">Wavefront .obj</option>
+                <option value="ply">PLY .ply</option>
+                <option value="off">OFF .off</option>
+              </optgroup>
+            </select>
+          </label>
+          <a id="download" class="btn btn-block disabled" aria-disabled="true">결과 저장</a>
+
+          <details class="hint"><summary>Native CLI 진단 JSON</summary><pre id="result" class="mini-pre">없음</pre></details>
+        </section>
+      </aside>
+    </main>
+
+    <footer id="system-availability" class="system-availability" hidden>
+      <span>CPU 사용률</span><output id="cpu-available">—</output>
+      <span>메모리 사용률</span><output id="memory-available">—</output>
+    </footer>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script src="demo-api.js"></script>
+    <script src="native-english.js?v=13"></script>
+    <script src="native-locale.js"></script>
+    <script src="ui.js?v=29"></script>
+    <script src="native-guides.js?v=1"></script>
+    <script src="native-viewer.js?v=10"></script>
+    <script src="native-selection.js?v=1"></script>
+    <script src="native-planar-edges.js?v=1"></script>
+    <script src="native-feature-edges.js?v=1"></script>
+    <script src="native.js?v=45"></script>
+  </body>
+</html>
