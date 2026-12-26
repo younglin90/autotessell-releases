@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AutoTessell — 자동 체적 격자 생성기</title>
+  <meta name="description" content="표면 메시에서 tetrahedral·hex-dominant·polyhedral 체적 격자와 경계층을 자동으로 만들고 OpenFOAM, Fluent, SU2, Gmsh, Abaqus, Nastran, VTK 등 17가지 형식으로 저장하는 무료 Windows 프로그램.">
+  <meta name="theme-color" content="#eaf0f7">
+  <meta name="color-scheme" content="light">
+  <meta property="og:title" content="AutoTessell — 자동 체적 격자 생성기">
+  <meta property="og:description" content="tet · hex-dominant · poly 체적 격자와 경계층을 자동으로. 17가지 형식으로 저장. 무료 Windows 프로그램.">
+  <meta property="og:image" content="https://autotessell.younglinyoo.org/img/app.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/MartianMono.var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: "Big Shoulders"; src: url("fonts/BigShoulders.var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono.var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+    :root {
+      /* AutoTessell desktop GUI tokens (apps/autotessell/web/styles.css) */
+      --bg-0: #eaf0f7; --bg-1: #f2f6fb; --bg-2: #ffffff; --bg-3: #f7fafd;
+      --grid-minor: rgba(38, 88, 148, 0.055); --grid-major: rgba(38, 88, 148, 0.11);
+      --line: #c2d3e6; --line-soft: #d8e3f0;
+      --ink: #17324f; --ink-strong: #0b2038; --muted: #47617b; --faint: #6d849c;
+      --orange: #e04c0a; --orange-ink: #fff2ec; --cyan: #0a6f9f; --ok: #16824a;
+      --disp: "Big Shoulders", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+      --mono: "Martian Mono", "IBM Plex Sans KR", "Malgun Gothic", monospace;
+      --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --r-1: 3px; --r-2: 5px;
+      --e-1: 0 1px 0 rgba(38, 88, 148, .10); --e-2: 0 8px 24px rgba(30, 66, 110, .14);
+      --shell: 1140px; --gutter: clamp(16px, 4.5vw, 48px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased; background-color: var(--bg-0);
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-underline-offset: 3px; }
+    .shell { width: min(var(--shell), 100% - 2 * var(--gutter)); margin-inline: auto; }
+    .mono { font-family: var(--mono); }
+
+    /* Drafting card: white sheet, drafted border, orange corner tick (as in the GUI) */
+    .sheet { position: relative; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-1); box-shadow: var(--e-1); }
+    .sheet::before { content: ""; position: absolute; left: -1px; top: -1px; width: 14px; height: 14px;
+                     border-left: 3px solid var(--orange); border-top: 3px solid var(--orange); border-top-left-radius: var(--r-1); }
+    .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
+    .label b { color: var(--orange); font-weight: 600; margin-right: 8px; }
+
+    header.top { background: rgba(255, 255, 255, .86); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    header.top .shell { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand img { width: 28px; height: 28px; }
+    .brand span { font-family: var(--disp); font-weight: 800; font-size: 22px; letter-spacing: .06em; color: var(--ink-strong); }
+    .brand span b { color: var(--orange); font-weight: 800; }
+    .ver { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 6px; }
+    header.top nav { display: flex; gap: 22px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+    header.top nav a { text-decoration: none; }
+    header.top nav a:hover { color: var(--orange); }
+
+    .hero { padding: clamp(44px, 7vw, 88px) 0 0; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 32px; align-items: end; }
+    h1 { font-family: var(--sans); font-weight: 700; font-size: clamp(32px, 4.8vw, 54px); line-height: 1.2; letter-spacing: -.02em; margin: 14px 0 0; color: var(--ink-strong); }
+    h1 em { font-style: normal; color: var(--orange); }
+    .lead { font-size: clamp(16.5px, 1.5vw, 18.5px); color: var(--muted); max-width: 52ch; margin: 20px 0 28px; }
+    .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--orange); color: #fff; border: 1px solid var(--orange);
+           padding: 13px 22px; border-radius: var(--r-1); text-decoration: none; font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .02em; box-shadow: var(--e-2); }
+    .btn:hover { background: #c64208; }
+    .btn svg { width: 17px; height: 17px; }
+    .btn-line { background: var(--bg-2); color: var(--ink); border-color: var(--line); box-shadow: none; }
+    .btn-line:hover { background: var(--bg-3); border-color: var(--ink); }
+    .meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+    .readout { padding: 16px 18px; font-family: var(--mono); }
+    .readout .label { margin-bottom: 10px; display: block; }
+    .readout dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 6px 18px; font-size: 12.5px; }
+    .readout dt { color: var(--muted); letter-spacing: .06em; }
+    .readout dd { margin: 0; text-align: right; color: var(--ok); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .shot { margin: 40px 0 0; padding: 8px; }
+    .shot img { width: 100%; height: auto; border: 1px solid var(--line-soft); }
+    .live-frame { display: none; }
+    .live-frame { position: relative; overflow: hidden; --s: .75; }
+    .live-frame iframe { position: absolute; left: 0; top: 0; width: 1500px; height: 950px; border: 0; display: block;
+                         transform: scale(var(--s)); transform-origin: 0 0; }
+    .live-fallback { position: relative; display: block; }
+    .live-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--orange); color: #fff;
+                  font-family: var(--mono); font-weight: 600; font-size: 14px; padding: 12px 20px; border-radius: var(--r-1); box-shadow: var(--e-2); }
+    @media (min-width: 1100px) {
+      .live-frame { display: block; height: calc(950px * var(--s)); border: 1px solid var(--line-soft); }
+      .live-fallback { display: none; }
+    }
+    .shot figcaption { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding: 10px 4px 2px; }
+
+    section { padding: clamp(64px, 8vw, 104px) 0 0; }
+    .head { margin-bottom: 30px; }
+    h2 { font-family: var(--sans); font-weight: 700; font-size: clamp(25px, 3vw, 34px); line-height: 1.3; letter-spacing: -.015em; margin: 8px 0 8px; color: var(--ink-strong); }
+    .head p { color: var(--muted); max-width: 62ch; margin: 0; }
+
+    .flow { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.15fr) 56px minmax(0, 1.6fr); align-items: start; }
+    .flow .arrow { align-self: center; }
+    .flow .sheet { padding: 20px 20px 18px; }
+    .flow h3 { font-size: 17px; margin: 8px 0 10px; color: var(--ink-strong); }
+    .flow .arrow { display: grid; place-items: center; color: var(--orange); }
+    .flow .arrow svg { width: 28px; height: 28px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .chips li { font-family: var(--mono); font-size: 11.5px; padding: 3px 8px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--bg-3); color: var(--ink); }
+    .chips li.hot { background: var(--orange-ink); border-color: #f3b896; color: #a3360a; }
+    .group-name { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--faint); margin: 12px 0 6px; }
+    .group-name:first-of-type { margin-top: 0; }
+    .small { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .feature { padding: 22px 22px 20px; }
+    .feature h3 { font-size: 17px; margin: 8px 0 6px; color: var(--ink-strong); }
+    .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { margin: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .card .art { flex: 1; }
+    .card .art { padding: 22px 18px; border-bottom: 1px solid var(--line-soft); background-color: var(--bg-1);
+                 background-image: linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px); background-size: 16px 16px; }
+    .card.zoom .art { display: flex; justify-content: center; align-items: center; }
+    .card.zoom .art img { max-height: 300px; width: auto; }
+    .card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding: 12px 16px 14px; }
+    .card h3 { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; margin: 0; color: var(--ink-strong); text-transform: uppercase; }
+    .card dl { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-family: var(--mono); font-size: 11.5px; }
+    .card dt { color: var(--faint); } .card dd { margin: 0 0 0 6px; color: var(--ok); font-weight: 600; display: inline; }
+    .card dt { display: inline; }
+    .note { font-size: 13.5px; color: var(--muted); margin-top: 18px; max-width: 74ch; }
+
+    ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; counter-reset: s; }
+    ol.steps li { counter-increment: s; padding: 18px 20px; }
+    ol.steps li::after { content: "0" counter(s); position: absolute; right: 16px; top: 12px; font-family: var(--disp); font-weight: 800; font-size: 40px; line-height: 1; color: var(--line-soft); }
+    ol.steps h3 { font-size: 16px; margin: 0 0 4px; color: var(--ink-strong); position: relative; z-index: 1; }
+    ol.steps p { margin: 0; color: var(--muted); font-size: 14.5px; position: relative; z-index: 1; max-width: 26ch; }
+
+    .install { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .box { padding: 22px 24px; }
+    .box h3 { font-size: 16px; margin: 8px 0 8px; color: var(--ink-strong); }
+    .box p, .box li { color: var(--muted); font-size: 15px; }
+    .box ul { margin: 0; padding-left: 18px; }
+    code.hash { display: block; font-family: var(--mono); font-size: 11px; background: var(--bg-1); border: 1px solid var(--line-soft); border-radius: var(--r-1); padding: 10px 12px; overflow-wrap: anywhere; margin-top: 8px; color: var(--ink); }
+
+    footer { margin-top: clamp(64px, 8vw, 104px); border-top: 1px solid var(--line); background: rgba(255, 255, 255, .7); padding: 26px 0 40px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    footer .shell { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .readout { max-width: 360px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow .arrow { height: 40px; } .flow .arrow svg { transform: rotate(90deg); }
+    }
+    @media (max-width: 760px) {
+      .gallery, .install { grid-template-columns: 1fr; }
+      header.top nav { display: none; }
+      .shot { margin-top: 32px; padding: 4px; }
+    }
+  </style>
+<link rel="canonical" href="https://autotessell.younglinyoo.org/" />
+<meta property="og:url" content="https://autotessell.younglinyoo.org/" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="AutoTessell" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AutoTessell — 자동 체적 격자 생성기" />
+<meta name="twitter:description" content="tet · hex-dominant · poly 체적 격자와 경계층을 자동으로. 17가지 형식으로 저장. 무료 Windows 프로그램." />
+<meta name="twitter:image" content="https://autotessell.younglinyoo.org/img/app.png" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<link rel="alternate" type="text/markdown" href="https://autotessell.younglinyoo.org/llms.txt" title="llms.txt" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autotessell.younglinyoo.org/#software",
+      "name": "AutoTessell",
+      "url": "https://autotessell.younglinyoo.org/",
+      "description": "표면 메시에서 tetrahedral, hex-dominant, polyhedral 체적 격자와 경계층을 자동으로 만들고 OpenFOAM, Fluent, SU2, Gmsh, Abaqus, Nastran, VTK 등 17가지 형식으로 저장하는 무료 Windows 프로그램.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Windows 10, Windows 11 (x64)",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/younglin90/autotessell-releases/releases/latest/download/AutoTessell_0.1.1_x64-setup.exe",
+      "image": "https://autotessell.younglinyoo.org/img/app.png",
+      "inLanguage": "ko",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "author": {
+        "@type": "Person",
+        "name": "Young-Lin Yoo",
+        "alternateName": "유영린",
+        "url": "https://younglinyoo.org/",
+        "sameAs": ["https://github.com/younglin90"]
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autotessell.younglinyoo.org/#faq",
+      "inLanguage": "ko",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "AutoTessell은 어떤 입력 파일을 받나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "닫힌 표면 메시인 STL, OBJ, PLY 파일을 받습니다. 다각형 면은 삼각형으로 나누고, OBJ 그룹 이름은 면 이름으로 유지합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "어떤 격자 계열을 만들 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "tetrahedral, hex-dominant, polyhedral 세 가지 체적 격자 계열을 만들 수 있고, 층 수와 첫 층 두께, 성장률을 지정하는 경계층을 함께 넣을 수 있습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "결과 격자는 어떤 형식으로 저장할 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "OpenFOAM polyMesh, Fluent .msh, SU2, Gmsh 2.2/4.1, Abaqus .inp, Nastran .bdf, Medit .mesh, VTK, Tecplot, XDMF 등 17가지 형식으로 저장할 수 있습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "AutoTessell은 무료인가요? 어떤 운영체제에서 동작하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "무료로 사용할 수 있으며 Windows 10/11 64비트에서 동작합니다. MPI 병렬 실행을 쓰려면 Microsoft MPI(MS-MPI)가 설치돼 있어야 합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "설치할 때 Windows SmartScreen 경고가 뜨는 이유는 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "설치 파일에 아직 코드 서명이 없어서 경고가 뜹니다. 추가 정보를 누른 뒤 실행을 누르면 설치가 계속되며, 페이지에 공개된 SHA-256 해시와 비교해 파일 원본 여부를 확인할 수 있습니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <a class="brand" href="./"><img src="img/icon.svg" alt="" width="28" height="28"><span>AUTO<b>TESSELL</b></span><em class="ver" style="font-style:normal">v0.1.1</em></a>
+      <nav aria-label="페이지">
+        <a href="#io">입력·출력</a>
+        <a href="#results">결과</a>
+        <a href="#install">설치</a>
+        <a href="https://younglinyoo.org">younglinyoo.org ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero shell">
+      <div class="hero-grid">
+        <div>
+          <span class="label"><b>00</b>Windows · 무료 · v0.1.1</span>
+          <h1>표면 형상을 넣으면,<br><em>해석용 체적 격자</em>가 나옵니다</h1>
+          <p class="lead">AutoTessell은 표면 메시에서 tetrahedral · hex-dominant · polyhedral 체적 격자와 경계층을 자동으로 만들고, OpenFOAM · Fluent · SU2 · Gmsh · Abaqus · Nastran · VTK 등 17가지 형식으로 저장하는 데스크톱 프로그램입니다.</p>
+          <div class="cta">
+            <a class="btn" href="https://github.com/younglin90/autotessell-releases/releases/latest/download/AutoTessell_0.1.1_x64-setup.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+              Windows용 다운로드
+            </a>
+            <a class="btn btn-line" href="demo/">▶ 브라우저에서 써 보기</a>
+            <span class="meta">33 MB · Windows 10/11 x64 · <a href="https://github.com/younglin90/autotessell-releases/releases">모든 버전</a></span>
+          </div>
+        </div>
+        <div class="sheet readout" aria-label="예시 결과 수치">
+          <span class="label"><b>RD</b>Readout · naca0012 hex-dom</span>
+          <dl>
+            <dt>CELLS</dt><dd>252</dd>
+            <dt>HEXAHEDRA</dt><dd>100%</dd>
+            <dt>NON-ORTHO</dt><dd>25.3°</dd>
+            <dt>EXPORT</dt><dd>17 formats</dd>
+          </dl>
+        </div>
+      </div>
+      <figure class="sheet shot live">
+        <div class="live-frame"><iframe src="demo/" title="AutoTessell 웹 데모" loading="lazy"></iframe></div>
+        <a class="live-fallback" href="demo/"><img src="img/app.png" width="1500" height="950" alt="AutoTessell 화면: 왼쪽에 입력 파일·메셔·파라미터 설정, 가운데에 구 형상의 tetrahedral 격자 3D 보기, 오른쪽에 셀 수·최대 비직교도와 비직교도 분포 막대그래프">
+<span class="live-badge">▶ 웹 데모 열기</span></a>
+        <figcaption>실제 AutoTessell 화면이 그대로 돌아갑니다 · 위쪽 예제(naca0012, sphere)를 열고 계열을 골라 "메쉬 생성" · 3D 보기는 드래그로 회전·이동 · 결과는 엔진이 미리 계산한 실제 격자 · <a href="demo/" target="_blank">전체 화면으로 열기 ↗</a></figcaption>
+      </figure>
+    </div>
+
+    <section id="io">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>01</b>Input → Mesh → Export</span>
+          <h2>넣고, 고르고, 원하는 형식으로</h2>
+          <p>표면 형상을 넣고 격자 계열과 경계층을 고르면, 해석 프로그램이 읽는 형식으로 바로 저장합니다.</p>
+        </div>
+        <div class="flow">
+          <div class="sheet">
+            <span class="label"><b>IN</b>입력</span>
+            <h3>표면 메시</h3>
+            <ul class="chips"><li class="hot">STL</li><li class="hot">OBJ</li><li class="hot">PLY</li></ul>
+            <p class="small">닫힌 표면 메시면 됩니다. 다각형 면은 삼각형으로 나누고, OBJ 그룹 이름은 면 이름으로 유지합니다. 형상 검사와 면 그룹 인식을 먼저 거칩니다.</p>
+          </div>
+          <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+          <div class="sheet">
+            <span class="label"><b>MS</b>격자</span>
+            <h3>체적 격자 + 경계층</h3>
+            <p class="group-name">계열</p>
+            <ul class="chips"><li class="hot">TET</li><li class="hot">HEX-DOM</li><li class="hot">POLY</li></ul>
+            <p class="group-name">경계층</p>
+            <ul class="chips"><li>층 수</li><li>첫 층 두께</li><li>성장률</li><li>면 그룹 선택</li></ul>
+          </div>
+          <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+          <div class="sheet">
+            <span class="label"><b>EX</b>출력 · 17가지 형식</span>
+            <h3>해석·시각화용 격자</h3>
+            <p class="group-name">해석용 체적 격자</p>
+            <ul class="chips"><li class="hot">OpenFOAM polyMesh</li><li>Fluent .msh</li><li>SU2</li><li>Gmsh 2.2 / 4.1</li><li>Abaqus .inp</li><li>Nastran .bdf</li><li>Medit .mesh</li></ul>
+            <p class="group-name">체적 격자 · 시각화</p>
+            <ul class="chips"><li>VTK .vtu</li><li>VTK .vtk</li><li>Tecplot .dat</li><li>XDMF + HDF5</li></ul>
+            <p class="group-name">외부 표면만</p>
+            <ul class="chips"><li>.vtp</li><li>.stl</li><li>.obj</li><li>.ply</li><li>.off</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>02</b>Features</span>
+          <h2>설정은 적게, 확인은 바로</h2>
+          <p>목표 셀 크기와 경계층 몇 가지만 정하면 됩니다. 비워 두면 형상에 맞춰 자동으로 정합니다.</p>
+        </div>
+        <div class="features">
+          <div class="sheet feature"><span class="label"><b>A</b>Volume</span><h3>세 가지 격자 계열</h3><p>tetrahedral, hex-dominant, polyhedral 중에서 고릅니다. 단면을 쓸어 만든 형상은 단면을 따라 hex로 채웁니다.</p></div>
+          <div class="sheet feature"><span class="label"><b>B</b>Boundary layer</span><h3>경계층</h3><p>층 수, 첫 층 두께, 성장률을 정하고 층을 넣을 면 그룹을 고릅니다.</p></div>
+          <div class="sheet feature"><span class="label"><b>C</b>Quality</span><h3>품질을 숫자로</h3><p>셀 수, 최대 비직교도, 왜곡도와 그 분포, 셀 종류별 개수를 결과와 함께 보여 줍니다.</p></div>
+          <div class="sheet feature"><span class="label"><b>D</b>Parallel</span><h3>병렬 실행</h3><p>OpenMP 스레드 수와 MPI 프로세스 수를 컴퓨터 코어 수 안에서 지정합니다. MPI는 MS-MPI가 설치돼 있을 때 쓸 수 있습니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>03</b>Results · naca0012</span>
+          <h2>얇은 뒷전을 가진 날개 단면</h2>
+          <p>뒷전 두께 0.0025인 날개 형상을 기본 설정으로 격자화한 결과입니다. 그림은 스팬 끝 단면의 격자선입니다.</p>
+        </div>
+        <div class="gallery">
+          <figure class="sheet card">
+            <div class="art"><img src="img/hex-full.svg" width="1000" height="154" alt="naca0012 단면을 따라 사각형 셀로 채운 hex-dominant 격자"></div>
+            <figcaption><h3>hex-dominant</h3><dl><dt>CELLS</dt><dd>252 (all hex)</dd><dt>NON-ORTHO</dt><dd>25.3°</dd></dl></figcaption>
+          </figure>
+          <figure class="sheet card">
+            <div class="art"><img src="img/bl-full.svg" width="1000" height="154" alt="naca0012 표면을 따라 경계층 3층이 있는 hex-dominant 격자"></div>
+            <figcaption><h3>hex-dominant + BL 3</h3><dl><dt>CELLS</dt><dd>6,424</dd><dt>NON-ORTHO</dt><dd>52.7°</dd></dl></figcaption>
+          </figure>
+          <figure class="sheet card">
+            <div class="art"><img src="img/poly-full.svg" width="1000" height="154" alt="naca0012 단면의 polyhedral 격자"></div>
+            <figcaption><h3>polyhedral</h3><dl><dt>CELLS</dt><dd>784</dd><dt>NON-ORTHO</dt><dd>32.8°</dd></dl></figcaption>
+          </figure>
+          <figure class="sheet card">
+            <div class="art"><img src="img/tet-full.svg" width="1000" height="154" alt="naca0012 단면의 tetrahedral 격자"></div>
+            <figcaption><h3>tetrahedral</h3><dl><dt>CELLS</dt><dd>717</dd><dt>NON-ORTHO</dt><dd>62.0°</dd></dl></figcaption>
+          </figure>
+          <figure class="sheet card zoom">
+            <div class="art"><img src="img/bl-le.svg" width="600" height="646" alt="앞전 확대: 표면을 따라 얇은 경계층 셀 3층과 안쪽 사각형 셀"></div>
+            <figcaption><h3>앞전 확대 · BL</h3><dl><dt>X</dt><dd>0 – 0.06</dd></dl></figcaption>
+          </figure>
+          <figure class="sheet card zoom">
+            <div class="art"><img src="img/poly-te.svg" width="600" height="231" alt="뒷전 확대: 뒷전 근처의 polyhedral 셀"></div>
+            <figcaption><h3>뒷전 확대 · poly</h3><dl><dt>X</dt><dd>0.90 – 1.00</dd></dl></figcaption>
+          </figure>
+        </div>
+        <p class="note">닫힌 날개 형상의 내부 체적을 격자화한 결과이며, 수치는 v0.1.0 엔진으로 직접 측정했습니다. 외부 유동 해석에는 유동 영역을 둘러싼 경계 상자를 포함한 형상을 넣으면 됩니다.</p>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>04</b>Workflow</span>
+          <h2>네 단계면 끝</h2>
+          <p>설치 후 네 단계면 해석 프로그램에 바로 넣을 격자가 나옵니다.</p>
+        </div>
+        <ol class="steps">
+          <li class="sheet"><h3>형상 열기</h3><p>STL · OBJ · PLY 파일을 끌어다 놓으면 형상을 검사하고 면 그룹을 찾습니다.</p></li>
+          <li class="sheet"><h3>계열과 크기 고르기</h3><p>TET · POLY · HEX-DOM 중 하나와 목표 셀 크기, 경계층을 정합니다.</p></li>
+          <li class="sheet"><h3>생성하고 확인하기</h3><p>3D 보기와 품질 카드로 결과를 바로 확인합니다.</p></li>
+          <li class="sheet"><h3>형식 골라 저장하기</h3><p>OpenFOAM, Fluent, SU2, Gmsh 등 원하는 형식으로 저장합니다.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>05</b>Install</span>
+          <h2>설치</h2>
+        </div>
+        <div class="install">
+          <div class="sheet box">
+            <span class="label"><b>!</b>SmartScreen</span>
+            <h3>"Windows의 PC 보호" 경고가 뜨면</h3>
+            <p>설치 파일에 아직 코드 서명이 없어서 SmartScreen이 경고를 띄웁니다. <b>추가 정보</b>를 누른 뒤 <b>실행</b>을 누르면 설치가 계속됩니다.</p>
+            <p style="margin-bottom:0">받은 파일이 원본인지 확인하려면 PowerShell에서 <span class="mono" style="font-size:13px">Get-FileHash</span>로 아래 SHA-256과 비교하세요.</p>
+            <code class="hash">c00215c4e0a9cf4bd7d5abc20e18696ea3ef577e915c95d9ca9836b734cdb525</code>
+          </div>
+          <div class="sheet box">
+            <span class="label"><b>?</b>Requirements</span>
+            <h3>요구 사항과 문의</h3>
+            <ul>
+              <li>Windows 10 / 11, 64비트</li>
+              <li>MPI 병렬을 쓰려면 Microsoft MPI(MS-MPI)</li>
+              <li>격자 생성이 실패하면 앱이 버그 리포트를 보낼지 물어봅니다. 보낼지는 직접 고릅니다.</li>
+              <li>의견과 문제는 <a href="https://github.com/younglin90/autotessell-releases/issues">GitHub Issues</a>에 남겨 주세요.</li>
+            </ul>
+            <p style="margin:16px 0 0"><a class="btn btn-line" href="https://github.com/younglin90/autotessell-releases/releases/latest/download/AutoTessell_0.1.1_x64-setup.exe">설치 파일 받기</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="shell">
+        <div class="head">
+          <span class="label"><b>06</b>FAQ</span>
+          <h2>자주 묻는 질문</h2>
+        </div>
+        <div class="install">
+          <div class="sheet box">
+            <h3>AutoTessell은 어떤 입력 파일을 받나요?</h3>
+            <p style="margin-bottom:0">닫힌 표면 메시인 STL, OBJ, PLY 파일을 받습니다. 다각형 면은 삼각형으로 나누고, OBJ 그룹 이름은 면 이름으로 유지합니다.</p>
+          </div>
+          <div class="sheet box">
+            <h3>어떤 격자 계열을 만들 수 있나요?</h3>
+            <p style="margin-bottom:0">tetrahedral, hex-dominant, polyhedral 세 가지 체적 격자 계열을 만들 수 있고, 층 수와 첫 층 두께, 성장률을 지정하는 경계층을 함께 넣을 수 있습니다.</p>
+          </div>
+          <div class="sheet box">
+            <h3>결과 격자는 어떤 형식으로 저장할 수 있나요?</h3>
+            <p style="margin-bottom:0">OpenFOAM polyMesh, Fluent .msh, SU2, Gmsh 2.2/4.1, Abaqus .inp, Nastran .bdf, Medit .mesh, VTK, Tecplot, XDMF 등 17가지 형식으로 저장할 수 있습니다.</p>
+          </div>
+          <div class="sheet box">
+            <h3>AutoTessell은 무료인가요? 어떤 운영체제에서 동작하나요?</h3>
+            <p style="margin-bottom:0">무료로 사용할 수 있으며 Windows 10/11 64비트에서 동작합니다. MPI 병렬 실행을 쓰려면 Microsoft MPI(MS-MPI)가 설치돼 있어야 합니다.</p>
+          </div>
+          <div class="sheet box">
+            <h3>설치할 때 Windows SmartScreen 경고가 뜨는 이유는 무엇인가요?</h3>
+            <p style="margin-bottom:0">설치 파일에 아직 코드 서명이 없어서 경고가 뜹니다. 추가 정보를 누른 뒤 실행을 누르면 설치가 계속되며, 페이지에 공개된 SHA-256 해시와 비교해 파일 원본 여부를 확인할 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <span>AUTOTESSELL v0.1.1 · 무료로 사용할 수 있습니다</span>
+      <span><a href="https://younglinyoo.org/projects/autotessell/">younglinyoo.org</a> · <a href="https://github.com/younglin90/autotessell-releases">릴리스 저장소</a></span>
+    </div>
+  </footer>
+  <script>
+    // The desktop GUI is laid out for a 1500 x 950 window: draw it at that size and scale it to the column.
+    (() => {
+      const frame = document.querySelector(".live-frame");
+      if (!frame) return;
+      const fit = () => frame.style.setProperty("--s", Math.min(1, frame.clientWidth / 1500).toFixed(4));
+      fit(); addEventListener("resize", fit);
+    })();
+  </script>
+</body>
+</html>
